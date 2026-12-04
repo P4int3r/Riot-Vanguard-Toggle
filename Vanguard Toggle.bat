@@ -35,7 +35,7 @@ call :Check_Service vgk VGK_START VGK_RUN
 call :Check_Tray TRAY_START TRAY_RUN
 
 set "STATE=MIXED"
-if "!VGC_START!"=="NOT_FOUND" if "!VGK_START!"=="NOT_FOUND" set "STATE=NOT_FOUND"
+if "!VGC_START!"=="NOT_FOUND" if "!VGK_START!"=="NOT_FOUND" if "!TRAY_START!"=="NOT_FOUND" set "STATE=NOT_FOUND"
 if "!VGC_START!"=="ENABLED" if "!VGK_START!"=="ENABLED" if not "!TRAY_START!"=="DISABLED" set "STATE=ON"
 if "!VGC_START!"=="DISABLED" if "!VGK_START!"=="DISABLED" if not "!TRAY_START!"=="ENABLED" set "STATE=OFF"
 
@@ -120,12 +120,7 @@ if !errorlevel! equ 0 (
 ) else (
     echo     %YELLOW%[-]%RESET% %WHITE%vgtray.exe is not running.%RESET%
 )
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" /v "Riot Vanguard" /t REG_BINARY /d 030000000000000000000000 /f >nul 2>&1
-if !errorlevel! equ 0 (
-    echo     %GREEN%[+]%RESET% %WHITE%Vanguard Tray startup disabled.%RESET%
-) else (
-    echo     %RED%[!]%RESET% %WHITE%Failed to disable Vanguard Tray startup.%RESET%
-)
+call :Set_Tray_Startup DISABLE
 echo.
 
 echo %YELLOW%[*]%RESET% %BOLD%%WHITE%Disabling Vanguard Service ^(vgc^).%RESET%
@@ -153,12 +148,7 @@ echo %CYAN%=====================================================================
 echo.
 
 echo %YELLOW%[*]%RESET% %BOLD%%WHITE%Enabling Vanguard Tray ^(vgtray.exe^) Startup.%RESET%
-reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" /v "Riot Vanguard" /t REG_BINARY /d 020000000000000000000000 /f >nul 2>&1
-if !errorlevel! equ 0 (
-    echo     %GREEN%[+]%RESET% %WHITE%Vanguard Tray startup enabled.%RESET%
-) else (
-    echo     %RED%[!]%RESET% %WHITE%Failed to enable Vanguard Tray startup.%RESET%
-)
+call :Set_Tray_Startup ENABLE
 echo.
 
 echo %YELLOW%[*]%RESET% %BOLD%%WHITE%Restoring Vanguard Service ^(vgc^) to Manual ^(demand^).%RESET%
@@ -222,44 +212,85 @@ set "%~2=!_START!"
 set "%~3=!_RUN!"
 exit /b
 
-:: Detect Vanguard Tray Startup State and Runtime State.
+:: Detect Vanguard Tray Startup State Across All Windows Startup Locations.
 :Check_Tray
-set "_TSTART=NOT_FOUND"
+set "_TFOUND=0"
+set "_TANY_EN=0"
 set "_TRUN=Stopped"
-reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" /v "Riot Vanguard" >nul 2>&1
-if !errorlevel! equ 0 (
-    set "_TSTART=ENABLED"
-    set "_TBIN="
-    for /f "tokens=4" %%A in ('reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" /v "Riot Vanguard" 2^>nul ^| find "REG_BINARY"') do (
-        set "_TBIN=%%A"
-    )
-    if defined _TBIN (
-        if /i "!_TBIN:~0,2!"=="03" set "_TSTART=DISABLED"
+
+call :Scan_Run_Key "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" CHECK
+call :Scan_Run_Key "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run" "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32" CHECK
+call :Scan_Run_Key "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" CHECK
+call :Scan_Startup_Folder "%AppData%\Microsoft\Windows\Start Menu\Programs\Startup" "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder" CHECK
+call :Scan_Startup_Folder "%ProgramData%\Microsoft\Windows\Start Menu\Programs\Startup" "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder" CHECK
+
+set "_TSTART=NOT_FOUND"
+if "!_TFOUND!"=="1" (
+    if "!_TANY_EN!"=="1" (
+        set "_TSTART=ENABLED"
+    ) else (
+        set "_TSTART=DISABLED"
     )
 )
+
 tasklist /fi "imagename eq vgtray.exe" 2>nul | find /i "vgtray.exe" >nul
 if !errorlevel! equ 0 set "_TRUN=Running"
 set "%~1=!_TSTART!"
 set "%~2=!_TRUN!"
 exit /b
 
-:: Stop a Service/Driver with net stop Only if Currently Running.
-:Stop_If_Running
-set "_SVC=%~1"
-set "_STATE="
-for /f "tokens=3 delims=: " %%H in ('sc query "%_SVC%" 2^>nul ^| findstr /i "STATE"') do (
-    set "_STATE=%%H"
-)
-if /i "!_STATE!"=="RUNNING" (
-    net stop "%_SVC%" >nul 2>&1
-    if !errorlevel! equ 0 (
-        echo     %GREEN%[+]%RESET% %WHITE%%_SVC% stopped successfully.%RESET%
-    ) else (
-        echo     %RED%[!]%RESET% %WHITE%Could not stop %_SVC% ^(reboot required^).%RESET%
-    )
-) else if defined _STATE (
-    echo     %YELLOW%[-]%RESET% %WHITE%%_SVC% is not running ^(!_STATE!^).%RESET%
-) else (
-    echo     %RED%[!]%RESET% %WHITE%%_SVC% not found.%RESET%
+:: Enable or Disable Vanguard Tray Across All Detected Startup Locations.
+:Set_Tray_Startup
+set "_TACTION=%~1"
+set "_TFOUND=0"
+
+call :Scan_Run_Key "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "%_TACTION%"
+call :Scan_Run_Key "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run" "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32" "%_TACTION%"
+call :Scan_Run_Key "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "%_TACTION%"
+call :Scan_Startup_Folder "%AppData%\Microsoft\Windows\Start Menu\Programs\Startup" "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder" "%_TACTION%"
+call :Scan_Startup_Folder "%ProgramData%\Microsoft\Windows\Start Menu\Programs\Startup" "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder" "%_TACTION%"
+
+if "!_TFOUND!"=="0" (
+    echo     %YELLOW%[-]%RESET% %WHITE%No Vanguard Tray startup entry found.%RESET%
 )
 exit /b
+
+:: Scan a Registry Run Key for Vanguard / vgtray Entries.
+:Scan_Run_Key
+set "_RKEY=%~1"
+set "_AKEY=%~2"
+set "_MODE=%~3"
+for /f "tokens=*" %%L in ('reg query "%_RKEY%" 2^>nul ^| findstr /i "vgtray.exe Vanguard"') do (
+    set "_LINE=%%L"
+    set "_SPLIT=!_LINE:    REG_=|!"
+    for /f "tokens=1 delims=|" %%N in ("!_SPLIT!") do (
+        set "_VNAME=%%N"
+        set "_TFOUND=1"
+        call :Handle_Startup_Entry "%_AKEY%" "!_VNAME!" "%_MODE%" "%_RKEY%"
+    )
+)
+exit /b
+
+:: Scan a Startup Folder for Vanguard / vgtray Shortcuts.
+:Scan_Startup_Folder
+set "_SDIR=%~1"
+set "_AKEY=%~2"
+set "_MODE=%~3"
+if not exist "%_SDIR%" exit /b
+for %%F in ("%_SDIR%\*vanguard*.lnk" "%_SDIR%\*vgtray*.lnk") do (
+    if exist "%%~fF" (
+        set "_TFOUND=1"
+        call :Handle_Startup_Entry "%_AKEY%" "%%~nxF" "%_MODE%" "Startup Folder"
+    )
+)
+exit /b
+
+:: Check or Update a Single StartupApproved Registry Entry.
+:Handle_Startup_Entry
+set "_HAKEY=%~1"
+set "_HNAME=%~2"
+set "_HMODE=%~3"
+set "_HSRC=%~4"
+if /i "%_HMODE%"=="CHECK" (
+    set "_HBIN="
+    for /f "tokens=*" %%B in ('reg query "%_HAKEY%" /v "%_HNAME%"
