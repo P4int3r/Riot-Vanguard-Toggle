@@ -6,9 +6,11 @@ A lightweight Windows batch script to cleanly disable and re-enable **Riot Vangu
 
 ## Features
 
-- **Live Status Detection**: Displays the current startup and runtime status of `vgc`, `vgk`, and `vgtray.exe`, along with a `[Current]` badge on the active state.
-- **Auto-Elevation**: Automatically requests Administrator privileges via UAC when launched.
-- **Clean Toggle**: Disables or restores all three Vanguard components in one step, with guards if Vanguard is already in the selected state or not installed.
+> [!TIP]
+> **Simple, safe, and reversible**
+> - **Live Status Detection**: Displays the current startup and runtime status of `vgc`, `vgk`, and `vgtray.exe`, along with a `[Current]` badge on the active state.
+> - **Auto-Elevation**: Automatically requests Administrator privileges via UAC when launched.
+> - **Clean Toggle**: Disables or restores all three Vanguard components in one step, with guards if Vanguard is already in the selected state or not installed.
 
 ---
 
@@ -27,11 +29,12 @@ A lightweight Windows batch script to cleanly disable and re-enable **Riot Vangu
 
 ## How the Script Works
 
-1. **Runs as Administrator**: Automatically prompts for UAC elevation so it has permission to manage Windows services and startup entries.
-2. **Checks Current Status**: Detects whether `vgc`, `vgk`, and the Vanguard tray app are currently enabled/disabled and running/stopped.
-3. **Disable (`[1]`)**: Closes `vgtray.exe`, disables its Windows startup entry, stops `vgc` and `vgk` if running, and sets both to `disabled`.
-4. **Enable (`[2]`)**: Re-enables the tray startup entry and restores `vgc` (`demand`) and `vgk` (`system`) back to their defaults.
-5. **Restart Prompt**: Asks if you want to reboot so the kernel driver (`vgk`) changes take full effect.
+> [!IMPORTANT]
+> 1. **Runs as Administrator**: Automatically prompts for UAC elevation so it has permission to manage Windows services and startup entries.
+> 2. **Checks Current Status**: Detects whether `vgc`, `vgk`, and the Vanguard tray app are currently enabled/disabled and running/stopped.
+> 3. **Disable (`[1]`)**: Closes `vgtray.exe`, disables its Windows startup entry, stops `vgc` and `vgk` if running, and sets both to `disabled`.
+> 4. **Enable (`[2]`)**: Re-enables the tray startup entry and restores `vgc` (`demand`) and `vgk` (`system`) back to their defaults.
+> 5. **Restart Prompt**: Asks if you want to reboot so the kernel driver (`vgk`) changes take full effect.
 
 ---
 
@@ -50,7 +53,8 @@ A lightweight Windows batch script to cleanly disable and re-enable **Riot Vangu
 
 ## Can This Get You Banned?
 
-**No.** This script will **not** get you banned.
+> [!TIP]
+> **No.** This script will **not** get you banned.
 
 - **No tampering or bypassing**: The script never modifies game files, patches Vanguard binaries, injects code, or attempts to run Riot-related games without Vanguard active.
 - **Standard Windows commands only**: It strictly uses built-in Windows administration utilities (`sc`, `net stop`, `taskkill`, and `reg`) to toggle service startup states and the Task Manager startup entry — the exact same actions you can perform manually in `services.msc` and Task Manager.
@@ -63,6 +67,7 @@ A lightweight Windows batch script to cleanly disable and re-enable **Riot Vangu
 
 ## Requirements
 
-- Windows 10 / Windows 11
-- Administrator privileges
-- Riot Vanguard installed
+> [!WARNING]
+> - Windows 10 / Windows 11
+> - Administrator privileges
+> - Riot Vanguard installed
