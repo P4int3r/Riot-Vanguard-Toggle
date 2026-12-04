@@ -20,7 +20,8 @@ A lightweight Windows batch script to cleanly disable and re-enable **Riot Vangu
 | **Vanguard Kernel Driver** | `vgk` | Kernel-Mode Driver | Stopped via `net stop` & startup set to `disabled` | Startup restored to `system` (Boot Driver) |
 | **Vanguard Tray App** | `vgtray.exe` (`Riot Vanguard`) | Startup App | Process terminated (`taskkill`) & startup disabled in `StartupApproved\Run` | Startup re-enabled in `StartupApproved\Run` |
 
-> **Note:** Nothing is uninstalled or deleted. Your Riot Vanguard installation and configuration files remain untouched.
+> [!NOTE]
+> Nothing is uninstalled or deleted. Your Riot Vanguard installation and configuration files remain untouched.
 
 ---
 
@@ -36,8 +37,8 @@ A lightweight Windows batch script to cleanly disable and re-enable **Riot Vangu
 
 ## Usage
 
-1. Download **`Vanguard Toggle.bat`**.
-2. Double-click **`Vanguard Toggle.bat`** and accept the UAC Administrator prompt.
+1. Download **`Vanguard.Toggle.bat`** from the [Latest Release](https://github.com/P4int3r/Riot-Vanguard-Toggle/releases/latest).
+2. Double-click **`Vanguard.Toggle.bat`** and accept the UAC Administrator prompt.
 3. Choose an option:
    - `[1]` **Disable** Riot Vanguard (`vgc`, `vgk`, and tray startup)
    - `[2]` **Enable** Riot Vanguard (`vgc`, `vgk`, and tray startup)
@@ -51,11 +52,12 @@ A lightweight Windows batch script to cleanly disable and re-enable **Riot Vangu
 
 **No.** This script will **not** get you banned.
 
-- **No tampering or bypassing**: The script never modifies game files, patches Vanguard binaries, injects code, or attempts to run Riot games without Vanguard active.
+- **No tampering or bypassing**: The script never modifies game files, patches Vanguard binaries, injects code, or attempts to run Riot-related games without Vanguard active.
 - **Standard Windows commands only**: It strictly uses built-in Windows administration utilities (`sc`, `net stop`, `taskkill`, and `reg`) to toggle service startup states and the Task Manager startup entry — the exact same actions you can perform manually in `services.msc` and Task Manager.
-- **How Riot Games handles disabled Vanguard**: If you try to launch VALORANT or League of Legends while Vanguard is disabled, the game simply shows a notification telling you that Vanguard is not running and that a reboot is required. Once you run **`[2] Enable`** and restart your PC, Vanguard loads normally at boot and you can play as usual.
+- **How Riot Games handles disabled Vanguard**: If you try to launch Riot-related games while Vanguard is disabled, the game simply shows a notification telling you that Vanguard is not running and that a reboot is required. Once you run **`[2] Enable`** and restart your PC, Vanguard loads normally at boot and you can play as usual.
 
-> **Disclaimer:** Use this script only to disable Vanguard when you are *not* playing Riot games, and always re-enable + reboot before launching any Vanguard-protected game.
+> [!CAUTION]
+> Use this script only to disable Vanguard when you are *not* playing Riot-related games, and always re-enable Riot Vanguard and restart your PC before launching any Vanguard-protected game.
 
 ---
 
