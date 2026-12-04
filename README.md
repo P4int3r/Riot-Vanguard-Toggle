@@ -2,6 +2,8 @@
 
 A lightweight Windows batch script to cleanly disable and re-enable **Riot Vanguard** (`vgc` service, `vgk` kernel driver, and `vgtray` startup) without uninstalling it.
 
+![Riot Vanguard Toggle Preview](preview.png)
+
 ---
 
 ## Features
