@@ -42,8 +42,8 @@ A lightweight Windows batch script to cleanly disable and re-enable **Riot Vangu
 
 ## Usage
 
-1. Download **`Vanguard.Toggle.bat`** from the [Latest Release](https://github.com/P4int3r/Riot-Vanguard-Toggle/releases/latest).
-2. Double-click **`Vanguard.Toggle.bat`** and accept the UAC Administrator prompt.
+1. Download **`Vanguard-Toggle.bat`** from the [Latest Release](https://github.com/P4int3r/Riot-Vanguard-Toggle/releases/latest).
+2. Double-click **`Vanguard-Toggle.bat`** and accept the UAC Administrator prompt.
 3. Choose an option:
    - `[1]` **Disable** Riot Vanguard (`vgc`, `vgk`, and tray startup)
    - `[2]` **Enable** Riot Vanguard (`vgc`, `vgk`, and tray startup)
