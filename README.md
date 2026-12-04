@@ -1,0 +1,66 @@
+# Riot Vanguard Toggle
+
+A lightweight Windows batch script to cleanly disable and re-enable **Riot Vanguard** (`vgc` service, `vgk` kernel driver, and `vgtray` startup) without uninstalling it.
+
+---
+
+## Features
+
+- **Live Status Detection**: Displays the current startup and runtime status of `vgc`, `vgk`, and `vgtray.exe`, along with a `[Current]` badge on the active state.
+- **Auto-Elevation**: Automatically requests Administrator privileges via UAC when launched.
+- **Clean Toggle**: Disables or restores all three Vanguard components in one step, with guards if Vanguard is already in the selected state or not installed.
+
+---
+
+## What Gets Disabled (and Restored)
+
+| Component | Name | Type | When Disabled | When Enabled (Default) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Vanguard User-Mode Service** | `vgc` | Windows Service | Stopped via `net stop` & startup set to `disabled` | Startup restored to `demand` (Manual) |
+| **Vanguard Kernel Driver** | `vgk` | Kernel-Mode Driver | Stopped via `net stop` & startup set to `disabled` | Startup restored to `system` (Boot Driver) |
+| **Vanguard Tray App** | `vgtray.exe` (`Riot Vanguard`) | Startup App | Process terminated (`taskkill`) & startup disabled in `StartupApproved\Run` | Startup re-enabled in `StartupApproved\Run` |
+
+> **Note:** Nothing is uninstalled or deleted. Your Riot Vanguard installation and configuration files remain untouched.
+
+---
+
+## How the Script Works
+
+1. **Runs as Administrator**: Automatically prompts for UAC elevation so it has permission to manage Windows services and startup entries.
+2. **Checks Current Status**: Detects whether `vgc`, `vgk`, and the Vanguard tray app are currently enabled/disabled and running/stopped.
+3. **Disable (`[1]`)**: Closes `vgtray.exe`, disables its Windows startup entry, stops `vgc` and `vgk` if running, and sets both to `disabled`.
+4. **Enable (`[2]`)**: Re-enables the tray startup entry and restores `vgc` (`demand`) and `vgk` (`system`) back to their defaults.
+5. **Restart Prompt**: Asks if you want to reboot so the kernel driver (`vgk`) changes take full effect.
+
+---
+
+## Usage
+
+1. Download **`Vanguard Toggle.bat`**.
+2. Double-click **`Vanguard Toggle.bat`** and accept the UAC Administrator prompt.
+3. Choose an option:
+   - `[1]` **Disable** Riot Vanguard (`vgc`, `vgk`, and tray startup)
+   - `[2]` **Enable** Riot Vanguard (`vgc`, `vgk`, and tray startup)
+   - `[3]` **Refresh** Service & Driver Status
+   - `[0]` **Exit**
+4. When prompted to restart, press `Y` for an instant reboot or `N` to return to the menu.
+
+---
+
+## Can This Get You Banned?
+
+**No.** This script will **not** get you banned.
+
+- **No tampering or bypassing**: The script never modifies game files, patches Vanguard binaries, injects code, or attempts to run Riot games without Vanguard active.
+- **Standard Windows commands only**: It strictly uses built-in Windows administration utilities (`sc`, `net stop`, `taskkill`, and `reg`) to toggle service startup states and the Task Manager startup entry — the exact same actions you can perform manually in `services.msc` and Task Manager.
+- **How Riot Games handles disabled Vanguard**: If you try to launch VALORANT or League of Legends while Vanguard is disabled, the game simply shows a notification telling you that Vanguard is not running and that a reboot is required. Once you run **`[2] Enable`** and restart your PC, Vanguard loads normally at boot and you can play as usual.
+
+> **Disclaimer:** Use this script only to disable Vanguard when you are *not* playing Riot games, and always re-enable + reboot before launching any Vanguard-protected game.
+
+---
+
+## Requirements
+
+- Windows 10 / Windows 11
+- Administrator privileges
+- Riot Vanguard installed
