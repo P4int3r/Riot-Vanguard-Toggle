@@ -2,13 +2,6 @@
 setlocal enabledelayedexpansion
 title Riot Vanguard Toggle
 
-:: Ensure Administrator Privileges.
-net session >nul 2>&1
-if %errorlevel% neq 0 (
-    powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
-    exit /b
-)
-
 :: Configuring ANSI Colors.
 for /F "delims=#" %%E in ('"prompt #$E# & for %%E in (1) do rem"') do set "ESC=%%E"
 
@@ -293,4 +286,55 @@ set "_HMODE=%~3"
 set "_HSRC=%~4"
 if /i "%_HMODE%"=="CHECK" (
     set "_HBIN="
-    for /f "tokens=*" %%B in ('reg query "%_HAKEY%" /v "%_HNAME%"
+    for /f "tokens=*" %%B in ('reg query "%_HAKEY%" /v "%_HNAME%" 2^>nul ^| findstr /i "REG_BINARY"') do (
+        set "_BLINE=%%B"
+        set "_BHEX=!_BLINE:*REG_BINARY=!"
+        for /f "tokens=1" %%H in ("!_BHEX!") do set "_HBIN=%%H"
+    )
+    if defined _HBIN (
+        if /i not "!_HBIN:~0,2!"=="03" set "_TANY_EN=1"
+    ) else (
+        set "_TANY_EN=1"
+    )
+    exit /b
+)
+if /i "%_HMODE%"=="DISABLE" (
+    reg add "%_HAKEY%" /v "%_HNAME%" /t REG_BINARY /d 030000000000000000000000 /f >nul 2>&1
+    if !errorlevel! equ 0 (
+        echo     %GREEN%[+]%RESET% %WHITE%Disabled "%_HNAME%" ^(%_HSRC%^).%RESET%
+    ) else (
+        echo     %RED%[!]%RESET% %WHITE%Failed to disable "%_HNAME%" ^(%_HSRC%^).%RESET%
+    )
+    exit /b
+)
+if /i "%_HMODE%"=="ENABLE" (
+    reg add "%_HAKEY%" /v "%_HNAME%" /t REG_BINARY /d 020000000000000000000000 /f >nul 2>&1
+    if !errorlevel! equ 0 (
+        echo     %GREEN%[+]%RESET% %WHITE%Enabled "%_HNAME%" ^(%_HSRC%^).%RESET%
+    ) else (
+        echo     %RED%[!]%RESET% %WHITE%Failed to enable "%_HNAME%" ^(%_HSRC%^).%RESET%
+    )
+    exit /b
+)
+exit /b
+
+:: Stop a Service/Driver with net stop Only if Currently Running.
+:Stop_If_Running
+set "_SVC=%~1"
+set "_STATE="
+for /f "tokens=3 delims=: " %%H in ('sc query "%_SVC%" 2^>nul ^| findstr /i "STATE"') do (
+    set "_STATE=%%H"
+)
+if /i "!_STATE!"=="RUNNING" (
+    net stop "%_SVC%" >nul 2>&1
+    if !errorlevel! equ 0 (
+        echo     %GREEN%[+]%RESET% %WHITE%%_SVC% stopped successfully.%RESET%
+    ) else (
+        echo     %RED%[!]%RESET% %WHITE%Could not stop %_SVC% ^(reboot required^).%RESET%
+    )
+) else if defined _STATE (
+    echo     %YELLOW%[-]%RESET% %WHITE%%_SVC% is not running ^(!_STATE!^).%RESET%
+) else (
+    echo     %RED%[!]%RESET% %WHITE%%_SVC% not found.%RESET%
+)
+exit /b
