@@ -50,11 +50,9 @@ A lightweight Windows batch script to cleanly disable and re-enable **Riot Vangu
    - `[0]` **Exit**
 4. When prompted to restart, press `Y` for an instant reboot or `N` to return to the menu.
 
-> [!IMPORTANT]
-> **Notice — Disabling after playing:**
-> After you finish playing VALORANT or any Riot-related game, **restart your PC first**, then run **`Vanguard-Toggle.bat`** as administrator and press **`[1] Disable`** so `vgc` and `vgk` disable cleanly without being locked in memory.
->
-> When you want to play again, run **`[2] Enable`** and **restart your PC** so `vgk` loads at boot.
+> [!WARNING]
+> - After playing Riot-related games, **restart your PC first** before running **`[1] Disable`** so `vgc` and `vgk` disable cleanly without being locked in memory.
+> - Always re-enable Riot Vanguard (**`[2] Enable`**) and **restart your PC** before launching Riot-related games.
 
 ---
 
